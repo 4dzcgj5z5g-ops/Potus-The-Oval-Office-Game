@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>POTUS: The Oval Office</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d1b2a;--navy-mid:#1a2e45;--gold:#c9a84c;--gold-bright:#f0c840;--gold-dim:#7a6530;--red:#b22234;--red-bright:#e63946;--cream:#f5f0e8;--cream-dim:#d4c9b0;--green:#2d6a4f;--green-bright:#52b788;--text:#e8e0d0;--text-dim:#8a8070;--border:rgba(201,168,76,0.25);--shadow:0 8px 40px rgba(0,0,0,0.6)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--navy);color:var(--text);font-family:'Source Serif 4',Georgia,serif;min-height:100vh;overflow-x:hidden;background-image:radial-gradient(ellipse at 20% 0%,rgba(201,168,76,0.06) 0%,transparent 60%),radial-gradient(ellipse at 80% 100%,rgba(178,34,52,0.08) 0%,transparent 60%)}
+#header{background:linear-gradient(180deg,#060d14 0%,var(--navy) 100%);border-bottom:2px solid var(--gold-dim);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 4px 30px rgba(0,0,0,0.8)}
+#header h1{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;letter-spacing:4px;text-transform:uppercase;color:var(--gold);text-shadow:0 0 20px rgba(201,168,76,0.4)}
+#header-meta{font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--text-dim);text-align:right;line-height:1.8}
+#header-meta span{color:var(--gold);font-weight:600}
+#app{max-width:1300px;margin:0 auto;padding:24px;display:grid;grid-template-columns:1fr 340px;gap:18px}
+#approval-panel{grid-column:1/-1;background:var(--navy-mid);border:1px solid var(--border);border-radius:4px;padding:18px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+#approval-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--gold),var(--red))}
+#approval-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+#approval-header h2{font-family:'Playfair Display',serif;font-size:0.82rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold-dim)}
+#overall-approval{font-family:'Playfair Display',serif;font-size:2.6rem;font-weight:900;color:var(--gold);transition:all 0.5s}
+#overall-label{font-size:0.72rem;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;margin-left:6px}
+#voter-bars{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.voter-group{background:rgba(0,0,0,0.25);border:1px solid rgba(201,168,76,0.12);border-radius:3px;padding:10px 12px;transition:border-color 0.3s}
+.voter-group:hover{border-color:var(--gold-dim)}
+.voter-name{font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-dim);margin-bottom:3px}
+.voter-emoji{font-size:1.3rem;margin-bottom:5px}
+.voter-pct{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;transition:color 0.5s}
+.voter-bar-track{height:4px;background:rgba(255,255,255,0.08);border-radius:2px;margin-top:5px;overflow:hidden}
+.voter-bar-fill{height:100%;border-radius:2px;transition:width 0.8s cubic-bezier(0.4,0,0.2,1),background 0.5s}
+.voter-delta{font-family:'JetBrains Mono',monospace;font-size:0.65rem;margin-top:3px}
+#main-area{display:flex;flex-direction:column;gap:16px}
+#scenario-card{background:var(--navy-mid);border:1px solid var(--border);border-radius:4px;box-shadow:var(--shadow);overflow:hidden}
+#scenario-tape{background:var(--red);padding:6px 18px;font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;color:white;display:flex;align-items:center;gap:10px}
+.tape-dot{width:7px;height:7px;background:white;border-radius:50%;animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+#scenario-body{padding:22px}
+#scenario-num{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--gold-dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:7px}
+#scenario-title{font-family:'Playfair Display',serif;font-size:1.55rem;font-weight:900;color:var(--cream);line-height:1.2;margin-bottom:12px}
+#scenario-context{font-size:0.9rem;line-height:1.75;color:var(--cream-dim);margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+#scenario-stakes{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.stake-tag{font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border-radius:2px;background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.25);color:var(--gold-dim)}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice-btn{background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:3px;padding:14px 16px;text-align:left;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden}
+.choice-btn::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);transform:scaleY(0);transition:transform 0.2s}
+.choice-btn:hover{border-color:var(--gold-dim);background:rgba(201,168,76,0.06)}
+.choice-btn:hover::before{transform:scaleY(1)}
+.choice-btn:disabled{opacity:0.4;cursor:not-allowed}
+.choice-label{font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold-dim);margin-bottom:5px}
+.choice-text{font-size:0.86rem;line-height:1.5;color:var(--text)}
+.choice-hint{font-size:0.73rem;color:var(--text-dim);margin-top:5px;font-style:italic}
+#consequence-panel{background:rgba(0,0,0,0.4);border:1px solid rgba(240,200,64,0.3);border-radius:3px;padding:16px 18px;display:none;animation:slideIn 0.4s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+#consequence-panel.show{display:block}
+#consequence-title{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--gold);margin-bottom:7px}
+#consequence-text{font-size:0.86rem;line-height:1.7;color:var(--cream-dim);margin-bottom:12px}
+#consequence-impacts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.impact-chip{font-family:'JetBrains Mono',monospace;font-size:0.68rem;padding:3px 9px;border-radius:2px;font-weight:600}
+.impact-up{background:rgba(82,183,136,0.15);border:1px solid rgba(82,183,136,0.4);color:var(--green-bright)}
+.impact-down{background:rgba(230,57,70,0.15);border:1px solid rgba(230,57,70,0.4);color:#ff6b6b}
+#next-btn{background:var(--gold);color:var(--navy);border:none;border-radius:2px;padding:9px 22px;font-family:'JetBrains Mono',monospace;font-size:0.72rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.2s}
+#next-btn:hover{background:var(--gold-bright);transform:translateY(-1px)}
+#policy-panel{background:var(--navy-mid);border:1px solid var(--border);border-radius:4px;padding:18px 20px;box-shadow:var(--shadow)}
+#policy-panel h3{font-family:'Playfair Display',serif;font-size:0.8rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold-dim);margin-bottom:12px}
+#policy-input{width:100%;background:rgba(0,0,0,0.35);border:1px solid rgba(201,168,76,0.2);border-radius:3px;padding:11px 13px;color:var(--text);font-family:'Source Serif 4',serif;font-size:0.86rem;line-height:1.6;resize:vertical;min-height:85px;transition:border-color 0.2s}
+#policy-input:focus{outline:none;border-color:var(--gold-dim)}
+#policy-input::placeholder{color:var(--text-dim);font-style:italic}
+#submit-policy{margin-top:8px;background:transparent;border:1px solid var(--gold-dim);border-radius:2px;padding:7px 16px;color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:0.68rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;width:100%}
+#submit-policy:hover{background:rgba(201,168,76,0.1)}
+#policy-log{margin-top:12px;max-height:130px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--gold-dim) transparent}
+.policy-entry{font-size:0.76rem;color:var(--text-dim);padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.05);line-height:1.5}
+.policy-entry strong{color:var(--gold-dim);font-family:'JetBrains Mono',monospace;font-size:0.63rem}
+#sidebar{display:flex;flex-direction:column;gap:16px}
+#intel-panel,#progress-panel,#advisor-panel{background:var(--navy-mid);border:1px solid var(--border);border-radius:4px;padding:16px;box-shadow:var(--shadow)}
+#intel-panel h3,#progress-panel h3,#advisor-panel h3{font-family:'Playfair Display',serif;font-size:0.78rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold-dim);margin-bottom:12px;font-weight:700}
+.intel-item{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05);align-items:flex-start}
+.intel-icon{font-size:1rem;flex-shrink:0;margin-top:1px}
+.intel-text{font-size:0.78rem;line-height:1.5;color:var(--cream-dim)}
+.intel-text strong{color:var(--text)}
+.progress-track{height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;margin-bottom:7px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:3px;transition:width 0.6s ease}
+#progress-label{font-family:'JetBrains Mono',monospace;font-size:0.66rem;color:var(--text-dim);letter-spacing:1px}
+.scenario-dots{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.sdot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);transition:all 0.3s}
+.sdot.done{background:var(--gold-dim);border-color:var(--gold)}
+.sdot.active{background:var(--gold);border-color:var(--gold-bright);box-shadow:0 0 6px var(--gold)}
+#advisor-log{max-height:200px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--gold-dim) transparent}
+.advisor-msg{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04);animation:fadeMsg 0.4s ease}
+@keyframes fadeMsg{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+.advisor-avatar{font-size:1rem;flex-shrink:0}
+.advisor-content{font-size:0.76rem;line-height:1.5;color:var(--cream-dim)}
+.advisor-content strong{color:var(--gold-dim);font-size:0.65rem;letter-spacing:1px;font-family:'JetBrains Mono',monospace}
+#gameover-screen{display:none;position:fixed;inset:0;background:rgba(6,13,20,0.97);z-index:200;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:40px}
+#gameover-screen.show{display:flex}
+#gameover-seal{font-size:3.5rem;margin-bottom:18px}
+#gameover-title{font-family:'Playfair Display',serif;font-size:2.6rem;font-weight:900;color:var(--gold);margin-bottom:9px;text-shadow:0 0 40px rgba(201,168,76,0.5)}
+#gameover-sub{font-size:1rem;color:var(--cream-dim);margin-bottom:26px;max-width:580px;line-height:1.7}
+#gameover-stats{display:flex;gap:24px;margin-bottom:26px;justify-content:center;flex-wrap:wrap}
+.go-stat{background:var(--navy-mid);border:1px solid var(--border);border-radius:4px;padding:14px 22px;min-width:110px}
+.go-stat-val{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:900;color:var(--gold)}
+.go-stat-lbl{font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);margin-top:3px}
+#restart-btn{background:var(--gold);color:var(--navy);border:none;border-radius:2px;padding:13px 32px;font-family:'JetBrains Mono',monospace;font-size:0.78rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:all 0.2s}
+#restart-btn:hover{background:var(--gold-bright);transform:translateY(-2px)}
+#toast{position:fixed;bottom:28px;right:28px;background:var(--navy-mid);border:1px solid var(--gold-dim);border-radius:4px;padding:13px 18px;font-size:0.83rem;color:var(--text);box-shadow:var(--shadow);z-index:300;transform:translateY(20px);opacity:0;transition:all 0.3s;max-width:290px}
+#toast.show{transform:translateY(0);opacity:1}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div style="font-size:1.8rem;filter:drop-shadow(0 0 8px rgba(201,168,76,0.5))">🏛️</div>
+  <h1>POTUS: The Oval Office</h1>
+  <div id="header-meta">
+    <span id="hdr-date">Jan 20, Year 1</span> &nbsp;|&nbsp; Crisis: <span id="hdr-status">INAUGURATION DAY</span>
+  </div>
+</div>
+
+<div id="app">
+  <div id="approval-panel">
+    <div id="approval-header">
+      <h2>📊 National Approval Rating</h2>
+      <div><span id="overall-approval">52%</span><span id="overall-label">approval</span></div>
+    </div>
+    <div id="voter-bars"></div>
+  </div>
+
+  <div id="main-area">
+    <div id="scenario-card">
+      <div id="scenario-tape"><div class="tape-dot"></div><span id="tape-label">URGENT BRIEFING</span></div>
+      <div id="scenario-body">
+        <div id="scenario-num">SCENARIO 01 / 13</div>
+        <div id="scenario-title">Loading...</div>
+        <div id="scenario-context"></div>
+        <div id="scenario-stakes"></div>
+        <div id="choices"></div>
+      </div>
+      <div id="consequence-panel">
+        <div id="consequence-title"></div>
+        <div id="consequence-text"></div>
+        <div id="consequence-impacts"></div>
+        <button id="next-btn">Next Briefing →</button>
+      </div>
+    </div>
+
+    <div id="policy-panel">
+      <h3>📋 Executive Policy Desk</h3>
+      <textarea id="policy-input" placeholder="Draft a policy directive... e.g. 'Increase infrastructure spending by $200B' or 'Expand Medicare coverage' — your advisors will analyze the political impact."></textarea>
+      <button id="submit-policy">⚡ Issue Policy Directive</button>
+      <div id="policy-log"></div>
+    </div>
+  </div>
+
+  <div id="sidebar">
+    <div id="progress-panel">
+      <h3>🗓️ Term Progress</h3>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <div id="progress-label">Scenario 1 of 13</div>
+      <div class="scenario-dots" id="scenario-dots"></div>
+    </div>
+    <div id="intel-panel">
+      <h3>🔎 Situation Room Intel</h3>
+      <div id="intel-items"></div>
+    </div>
+    <div id="advisor-panel">
+      <h3>💬 Advisor Feed</h3>
+      <div id="advisor-log"></div>
+    </div>
+  </div>
+</div>
+
+<div id="gameover-screen">
+  <div id="gameover-seal">🏛️</div>
+  <div id="gameover-title"></div>
+  <div id="gameover-sub"></div>
+  <div id="gameover-stats">
+    <div class="go-stat"><div class="go-stat-val" id="go-approval"></div><div class="go-stat-lbl">Final Approval</div></div>
+    <div class="go-stat"><div class="go-stat-val" id="go-scenarios"></div><div class="go-stat-lbl">Crises Handled</div></div>
+    <div class="go-stat"><div class="go-stat-val" id="go-policies"></div><div class="go-stat-lbl">Policies Issued</div></div>
+    <div class="go-stat"><div class="go-stat-val" id="go-grade"></div><div class="go-stat-lbl">Presidential Grade</div></div>
+  </div>
+  <button id="restart-btn">↩ New Term</button>
+</div>
+<div id="toast"></div>
+
+<script>
+var VOTER_GROUPS = [
+  { id: "working", name: "Working Class",    emoji: "🔧", desc: "Blue-collar workers, unions, rural labor" },
+  { id: "middle",  name: "Middle America",   emoji: "🏠", desc: "Suburban families, small business, moderates" },
+  { id: "elite",   name: "East Coast Elite", emoji: "🎓", desc: "Academics, media, finance, urban professionals" },
+  { id: "sunbelt", name: "Sunbelt Populist", emoji: "🤠", desc: "Southern & Southwest conservatives, evangelicals" },
+  { id: "youth",   name: "Progressive Youth",emoji: "✊", desc: "Gen Z/Millennials, activists, climate voters" }
+];
+
+// Each scenario has: id, date, tape, title, context, stakes[], choices[], consequences{}, intel[], advisor[]
+var SCENARIOS = [];
+
+// Helper to push scenarios cleanly
+function S(id, date, tape, title, context, stakes, choices, consequences, intel, advisor) {
+  SCENARIOS.push({ id:id, date:date, tape:tape, title:title, context:context, stakes:stakes, choices:choices, consequences:consequences, intel:intel, advisor:advisor });
+}
+
+S(
+  1,
+  "Jan 20, Year 1",
+  "INAUGURATION DAY — FIRST BRIEFING",
+  "Stock Market Crash & Bank Failures",
+  "Three major regional banks have collapsed overnight, triggering a 15% drop in the S&P 500. Unemployment filings spiked to 2008 levels. Your Treasury Secretary says a $900 billion bailout is needed immediately, or 5 million jobs could vanish within 90 days. Protests are forming outside.",
+  ["Economy","Jobs","Wall Street","Public Anger"],
+  [
+    { label:"Option A — Full Bailout",      text:"Authorize the $900B emergency bailout. Stabilize banks and markets immediately.", hint:"Elites will cheer. Everyone else may not.",          effects:{ working:-12, middle:-8,  elite:+18, sunbelt:-10, youth:-15 } },
+    { label:"Option B — Targeted Relief",   text:"Bail out depositors only, let executives fail. Provide $400B to small business.",  hint:"The middle path. May not be enough.",              effects:{ working:+6,  middle:+10, elite:-5,  sunbelt:+4,  youth:+8  } },
+    { label:"Option C — No Bailout",        text:"Refuse. Let the market correct. Launch a federal jobs program instead.",           hint:"Populist — but the recession will be brutal.",     effects:{ working:+14, middle:-14, elite:-22, sunbelt:+8,  youth:+5  } },
+    { label:"Option D — Emergency Summit",  text:"Call a G7 summit, delay the decision 72 hours for international coordination.",    hint:"Looks indecisive. May buy time.",                  effects:{ working:-4,  middle:-2,  elite:+4,  sunbelt:-6,  youth:-2  } }
+  ],
+  {
+    A:{ title:"Banks Stabilized, Public Fury Builds",  text:"Markets recover in a week. But #BailoutBillionaires trends for months. Your approval craters with ordinary Americans who see the rich getting saved again.", impacts:["Markets +22%","Unemployment holds","Elite donors surge","Working class -12pt"] },
+    B:{ title:"Messy But Defensible",                  text:"Economy stabilizes slowly. Some banks still fail, but depositors are protected. Small businesses recover in 6 months.", impacts:["Partial stabilization","Middle class +10pt","Wall Street grumbles"] },
+    C:{ title:"Recession Deepens — Populist Hero?",    text:"The recession is severe — but you become a folk hero to Main Street. Unemployment peaks at 12% before the jobs program kicks in.", impacts:["Recession: severe","Working class +14pt","Elite -22pt","Media crushed you"] },
+    D:{ title:"Paralysis in a Crisis",                 text:"72 hours of inaction worsens the crisis. The summit produces vague commitments. You eventually do a partial bailout anyway.", impacts:["Credibility -8pt","All groups slightly down","Crisis lingers"] }
+  },
+  [
+    { icon:"📉", text:"<strong>Fed Chair:</strong> Without intervention, credit markets freeze in 48 hours." },
+    { icon:"🏦", text:"<strong>Treasury:</strong> 3 more banks on the brink. FDIC insurance funds depleted." },
+    { icon:"📊", text:"<strong>Polling:</strong> 71% oppose bank bailouts — but 68% fear job losses." }
+  ],
+  [
+    { avatar:"🧑‍💼", name:"Chief of Staff",   msg:"The optics of a bailout are terrible, but the economy can't wait." },
+    { avatar:"📊",   name:"Econ Advisor",     msg:"Option B is economically sound and politically survivable." },
+    { avatar:"🎙️",  name:"Press Secretary",  msg:"Whatever you decide, frame it as protecting workers, not banks." }
+  ]
+);
+
+S(
+  2,
+  "Mar 4, Year 1",
+  "FOREIGN POLICY — ALLIED NATION UNDER ATTACK",
+  "NATO Ally Invaded — Article 5 Invoked",
+  "A NATO ally in Eastern Europe has been invaded by a nuclear-armed adversary. The alliance has invoked Article 5. Your allies in Berlin and Paris are watching. The adversary has 800 warheads. This is the most dangerous moment since the Cuban Missile Crisis.",
+  ["National Security","NATO Alliance","Nuclear Risk","American Lives"],
+  [
+    { label:"Option A — Full Military Response",   text:"Deploy 50,000 US troops under NATO command. Activate full alliance war footing.",          hint:"Stands firm but risks nuclear escalation.",      effects:{ working:+5,  middle:-8,  elite:+2,  sunbelt:+18, youth:-20 } },
+    { label:"Option B — Arms & Intel Only",        text:"Provide weapons, intelligence, logistics. No US boots on the ground.",                      hint:"Politically safe. Allies may feel abandoned.",  effects:{ working:+4,  middle:+8,  elite:+5,  sunbelt:+6,  youth:-2  } },
+    { label:"Option C — Sanctions & Diplomacy",    text:"Maximum economic sanctions. Demand ceasefire. Offer negotiations.",                         hint:"Seen as weak by hawks. Avoids war.",            effects:{ working:-2,  middle:+4,  elite:+8,  sunbelt:-16, youth:+10 } },
+    { label:"Option D — Covert Proxy War",         text:"CIA runs covert support. Deny direct involvement. Classic Cold War playbook.",               hint:"Works until a whistleblower leaks it.",         effects:{ working:0,   middle:+2,  elite:-4,  sunbelt:+8,  youth:-8  } }
+  ],
+  {
+    A:{ title:"America Goes to War",           text:"Troops deploy. The adversary pauses but doesn't retreat, leading to a grinding conflict. Allies are grateful. At home the nation is divided.", impacts:["Alliance held","1,200 US casualties yr 1","Adversary stalled","Anti-war protests"] },
+    B:{ title:"Ally Fights With US Support",   text:"The aided ally battles back with your weapons. A grueling defense unfolds. No US casualties. NATO allies grateful.", impacts:["Ally survives","No US casualties","NATO unity +","GOP calls you weak"] },
+    C:{ title:"Ceasefire Talks Begin",         text:"Sanctions bite but the adversary holds occupied territory for months. A fragile ceasefire emerges in 14 months.", impacts:["War averted","Ally furious","Sanctions working","Long diplomatic slog"] },
+    D:{ title:"Covert Success, Then the Leak", text:"Covert ops work for 8 months. Then a NYT story blows the cover. Congressional hearings erupt.", impacts:["Ally still under attack","Scandal erupts","Effectiveness mixed","Trust crisis"] }
+  },
+  [
+    { icon:"🛡️", text:"<strong>Pentagon:</strong> Allied military will last 3 weeks without direct US support." },
+    { icon:"☢️", text:"<strong>CIA:</strong> Adversary doctrine allows tactical nukes if conventional forces fail." },
+    { icon:"🌍", text:"<strong>State Dept:</strong> France & Germany favor diplomacy. Poland & Baltics demand Article 5 response." }
+  ],
+  [
+    { avatar:"🪖", name:"Joint Chiefs", msg:"If we don't act now, NATO becomes meaningless. Every adversary is watching." },
+    { avatar:"🕊️", name:"SecState",    msg:"We can win this diplomatically. War is a failure of imagination." },
+    { avatar:"🧑‍💼", name:"Chief of Staff", msg:"The American public does NOT want another war. Remember that." }
+  ]
+);
+
+S(
+  3,
+  "May 17, Year 1",
+  "DOMESTIC CRISIS — SOUTHERN BORDER",
+  "Record Migration Crisis at the Southern Border",
+  "A record 800,000 migrants arrived at the southern border this month, driven by catastrophic violence in Central America. Border facilities are at 400% capacity. Four children have died in custody. Texas and Arizona deployed their own National Guard. Congress is deadlocked on immigration reform for the 12th consecutive year.",
+  ["Immigration","Humanitarian","National Security","State Rights"],
+  [
+    { label:"Option A — Military & Wall",            text:"Deploy 25,000 National Guard. Fast-track barrier construction. Mass deportations.",              hint:"Hard-liners cheer. Human rights groups erupt.", effects:{ working:+8,  middle:+4,  elite:-18, sunbelt:+20, youth:-22 } },
+    { label:"Option B — Humanitarian Processing",    text:"Open emergency processing centers. Surge immigration judges. Distinguish refugees.",             hint:"Humane but slow. Will be overwhelmed.",          effects:{ working:-4,  middle:+6,  elite:+16, sunbelt:-14, youth:+18 } },
+    { label:"Option C — Regional Marshall Plan",     text:"Announce $50B 5-year investment in Central American stability. Address root causes.",            hint:"Smart long-term. Zero short-term impact.",      effects:{ working:-2,  middle:+2,  elite:+12, sunbelt:-8,  youth:+14 } },
+    { label:"Option D — Bipartisan Emergency Bill",  text:"Lock senators in the White House until a bipartisan deal is struck. 72-hour deadline.",          hint:"Bold gamble. Could work. Could explode.",       effects:{ working:+6,  middle:+12, elite:+4,  sunbelt:+2,  youth:+6  } }
+  ],
+  {
+    A:{ title:"Fortress America",            text:"Crossings drop 60% in a month. Detention centers overflow. UN condemns the US. Viral photos of children in cages dominate media.", impacts:["Crossings -60%","International outrage","Sunbelt +20pt","Youth -22pt"] },
+    B:{ title:"Orderly Chaos",               text:"Processing centers overwhelmed in weeks. 6-year backlog in courts. But conditions improve. Some migrants resettled.", impacts:["Humane conditions","System strained","Elite +16pt","Processing years behind"] },
+    C:{ title:"A 5-Year Bet",                text:"Critics call it naive. But in 4 years, USAID marks a measurable drop in violence and migration in targeted regions.", impacts:["Long-term positive","No short-term relief","Elite support up","Congress skeptical"] },
+    D:{ title:"A Deal — Barely",             text:"After 62 hours a deal emerges. Not perfect. Conservatives hate the path to legal status. Progressives hate enforcement. Passes 54-46.", impacts:["Historic deal passed","All sides annoyed","Long-term relief","You showed leadership"] }
+  },
+  [
+    { icon:"🚑", text:"<strong>DHS:</strong> Facility conditions are at humanitarian crisis level. Deaths rising." },
+    { icon:"🏴", text:"<strong>Texas Gov:</strong> Has threatened to invoke state sovereignty and act unilaterally." },
+    { icon:"📊", text:"<strong>Polling:</strong> 58% want tougher enforcement. 62% support a path to legal status. Both. At the same time." }
+  ],
+  [
+    { avatar:"⚖️",  name:"AG",             msg:"Whatever we do must be legal. We've been burned before on immigration orders." },
+    { avatar:"🧑‍💼", name:"Chief of Staff", msg:"This is the issue that could define your entire presidency." },
+    { avatar:"🎙️", name:"Press Secretary", msg:"The photos coming out of those facilities are destroying us in the media." }
+  ]
+);
+
+S(
+  4,
+  "Aug 3, Year 1",
+  "HEALTH EMERGENCY — PANDEMIC WARNING",
+  "Novel Pathogen: 85% Fatality Rate — Spreading Fast",
+  "The WHO has identified a novel respiratory pathogen in Southeast Asia with an 85% fatality rate. Still contained. Models show if it reaches US urban centers before a vaccine, 2-4 million Americans could die. A vaccine needs 18 months. The question is how aggressively to act before a single US case is confirmed.",
+  ["Public Health","Civil Liberties","Economy","Global Security"],
+  [
+    { label:"Option A — Immediate Border Closure",   text:"Close all borders. Mandatory quarantine for international travelers. Pre-mobilize FEMA.",          hint:"Decisive. Could destroy travel & trade.",         effects:{ working:+6,  middle:+8,  elite:-10, sunbelt:+12, youth:+4  } },
+    { label:"Option B — WHO Coordination",           text:"Coordinate global response through WHO. Fund vaccine development. Voluntary guidelines.",          hint:"Multilateral. Slower. Better long-term.",         effects:{ working:-4,  middle:+2,  elite:+14, sunbelt:-8,  youth:+6  } },
+    { label:"Option C — Operation Warp Shield",      text:"$80B emergency vaccine fund. Surge military medical assets globally. Contain it there.",           hint:"Expensive and bold. Highest chance of stopping it.", effects:{ working:+2, middle:+6,  elite:+10, sunbelt:-2,  youth:+10 } },
+    { label:"Option D — Monitor & Prepare Quietly",  text:"Don't panic the public. Quietly stockpile PPE and pre-position vaccines. Watch closely.",          hint:"Avoids panic. Looks negligent if it spreads.",    effects:{ working:-2,  middle:0,   elite:+2,  sunbelt:0,   youth:-4  } }
+  ],
+  {
+    A:{ title:"Fortress Borders Hold — For Now",     text:"Pathogen contained in Asia. Airlines sue. Travel industry collapses 40%. Zero US cases. Critics say overreaction. Supporters say you saved millions.", impacts:["No US outbreak","Travel industry -40%","GDP dip","May have saved millions"] },
+    B:{ title:"Slow Coordination, Near Miss",        text:"Global response is coordinated but slow. Two US cases emerge before containment. Both recover. Vaccine arrives in 22 months.", impacts:["2 US cases","Vaccine at 22 months","International goodwill","Near miss"] },
+    C:{ title:"Vaccine in 15 Months — You Beat It",  text:"Operation Warp Shield is hailed as a triumph of science and governance. The pathogen is eliminated before it becomes a pandemic.", impacts:["Pathogen eliminated","Major approval boost","Science wins","Legacy secured"] },
+    D:{ title:"Slow Response — Outbreak Follows",    text:"Three months later, 400 US cases emerge. 'You knew and did nothing' stories write themselves. Emergency scramble. Reactive mode for 18 months.", impacts:["400 US cases","Credibility crisis","-8pt all groups","Pandemic response mode"] }
+  },
+  [
+    { icon:"🦠", text:"<strong>CDC:</strong> Current R0 estimated at 3.2. Airborne transmission confirmed." },
+    { icon:"💉", text:"<strong>NIH:</strong> 4 vaccine platforms in development. Need $40B to accelerate all 4." },
+    { icon:"📊", text:"<strong>NSC:</strong> China and EU taking different approaches. No coordinated response exists yet." }
+  ],
+  [
+    { avatar:"🔬", name:"CDC Director",   msg:"This is the one we've been warning about for 20 years. Act now, Mr. President." },
+    { avatar:"💰", name:"Econ Advisor",   msg:"Closing borders costs $200B in trade. A pandemic costs $8 trillion. Do the math." },
+    { avatar:"🧑‍💼", name:"Chief of Staff", msg:"If you overreact and nothing happens, you look foolish. If you underreact... far worse." }
+  ]
+);
+
+S(
+  5,
+  "Oct 29, Year 1",
+  "ENERGY CRISIS — GRID FAILURE",
+  "Cyberattack + Winter Storm: 22 States Blacked Out",
+  "A historic winter storm combined with a cyberattack on three major grid operators has caused rolling blackouts affecting 140 million Americans. Hospitals on generators. 18 dead from hypothermia. The attack has been traced to a foreign state actor.",
+  ["Infrastructure","National Security","Energy","Cyber Warfare"],
+  [
+    { label:"Option A — Military Cyber Retaliation",  text:"Authorize offensive cyber operations against the attacking nation's infrastructure.",             hint:"Escalatory. Satisfying. Risky.",                    effects:{ working:+10, middle:+6,  elite:-4,  sunbelt:+16, youth:-6  } },
+    { label:"Option B — $500B Grid Modernization",    text:"Declare grid a national security emergency. Announce massive federal investment.",               hint:"Popular but expensive. Helps future, not today.",   effects:{ working:+8,  middle:+10, elite:+12, sunbelt:-2,  youth:+16 } },
+    { label:"Option C — Emergency Energy Imports",    text:"Emergency deals with Canada, Mexico, LNG suppliers. Get the lights on now.",                     hint:"Practical short-term fix. Vulnerability stays.",    effects:{ working:+6,  middle:+8,  elite:+4,  sunbelt:+4,  youth:0   } },
+    { label:"Option D — Blame & Sanction Attacker",   text:"Hold press conference. Name the nation. Announce sweeping sanctions. Demand UN action.",         hint:"Politically safe. Doesn't fix the grid.",           effects:{ working:+2,  middle:+4,  elite:+2,  sunbelt:+8,  youth:-2  } }
+  ],
+  {
+    A:{ title:"Cyberwar Escalates",           text:"US ops knock out power to 3 cities in the adversary nation. They retaliate against US financial systems. $400B economic damage. Lights still off a week.", impacts:["Adversary hit","Retaliation $400B damage","Escalation ongoing","Grid still down"] },
+    B:{ title:"Historic Infrastructure Bill", text:"Congress passes emergency grid modernization in a rare bipartisan vote. Lights restored in 10 days. Program creates 2 million jobs.", impacts:["10-day outage","2M jobs created","Grid secure in 5 years","Major legacy win"] },
+    C:{ title:"Lights On, Problem Deferred",  text:"Emergency imports restore power in 6 days. Underlying vulnerability remains. Experts warn the same attack could happen next winter.", impacts:["Power restored in 6 days","Vulnerability remains","Cost $40B","Kicked the can"] },
+    D:{ title:"Strong Words, Cold Houses",    text:"Press conference is fiery. Sanctions announced. Lights stay off 12 more days. 34 total deaths. You're blamed for prioritizing optics.", impacts:["12+ day outage","34 deaths total","Sanctions announced","Public furious"] }
+  },
+  [
+    { icon:"💡", text:"<strong>Energy Dept:</strong> 3 main interconnects damaged. 8-14 day repair minimum without emergency action." },
+    { icon:"🖥️", text:"<strong>NSA:</strong> Attack signature 97% match to state actor. Attribution nearly certain." },
+    { icon:"❄️", text:"<strong>FEMA:</strong> Temperatures dropping to -18°F in affected regions tonight." }
+  ],
+  [
+    { avatar:"🪖",  name:"Joint Chiefs",      msg:"They hit us. We have every right to respond in kind." },
+    { avatar:"⚡",  name:"Energy Secretary",  msg:"We've been warned about grid vulnerability for 15 years. This was preventable." },
+    { avatar:"🧑‍💼", name:"Chief of Staff",   msg:"People are dying in their homes tonight. We need the lights back on FIRST." }
+  ]
+);
+
+S(
+  6,
+  "Feb 11, Year 2",
+  "SUPREME COURT — LANDMARK VACANCY",
+  "Supreme Court Vacancy: The Balance of the Court at Stake",
+  "A Supreme Court Justice has unexpectedly retired. Their replacement shifts the court's ideological balance for a generation. You have three candidates: a progressive firebrand, a respected moderate, and a conservative originalist who could secure 60 Senate votes. The Senate is split 51-49 in your favor.",
+  ["Judiciary","Civil Rights","Senate Politics","Legacy"],
+  [
+    { label:"Option A — Progressive Firebrand",       text:"Nominate the most qualified progressive justice. Fight for every vote.",                          hint:"Base loves it. Confirmation war guaranteed.",     effects:{ working:+4,  middle:-6,  elite:+18, sunbelt:-20, youth:+22 } },
+    { label:"Option B — Moderate Consensus Builder",  text:"Nominate a respected moderate with a track record of surprising both sides.",                    hint:"Boring to base. More confirmable. Lasting.",      effects:{ working:+2,  middle:+14, elite:+6,  sunbelt:+2,  youth:-4  } },
+    { label:"Option C — Originalist for 60 Votes",    text:"Nominate the conservative who can get 60 votes. Put country over party.",                        hint:"Your base will be furious. Shows character.",     effects:{ working:-4,  middle:+8,  elite:-8,  sunbelt:+18, youth:-18 } },
+    { label:"Option D — Delay & Commission",          text:"Announce a 60-day study commission. Buy time.",                                                   hint:"Transparent stalling. Everyone sees through it.", effects:{ working:-6,  middle:-4,  elite:-6,  sunbelt:-4,  youth:-8  } }
+  ],
+  {
+    A:{ title:"Confirmation Battle of the Century",  text:"52 days of brutal hearings. Confirmed 51-49. Conservatives vow court-packing revenge. Your base throws a parade.", impacts:["Confirmed 51-49","Base energized","Conservative media war","Court balance shifted"] },
+    B:{ title:"Quiet Confirmation, Lasting Impact",  text:"Confirmed 67-33. Justice becomes a centrist swing vote. Legal scholars call it your wisest decision.", impacts:["Confirmed 67-33","Broad approval","Moderate court","Lasting judicial legacy"] },
+    C:{ title:"Country Over Party — Bold Move",      text:"Base explodes. Donations drop 40%. Justice later surprises by protecting voting access in key cases. History is kinder than your party was.", impacts:["Confirmed 68-32","Base donations -40%","Justice surprises later","Bold historical move"] },
+    D:{ title:"Paralysis Punished",                  text:"60-day commission produces a report nobody reads. Eventually nominate the moderate — 3 months late. Lost the narrative entirely.", impacts:["All sides frustrated","Lost 3 months","Moderate eventually confirmed","Credibility cost"] }
+  },
+  [
+    { icon:"⚖️", text:"<strong>Senate Leader:</strong> We have 51 votes for any nominee you choose." },
+    { icon:"📰", text:"<strong>Media Pulse:</strong> This nomination will be the #1 story for 6 weeks." },
+    { icon:"📊", text:"<strong>Polling:</strong> Your base demands a progressive. Independents want a moderate. Impossible to satisfy both." }
+  ],
+  [
+    { avatar:"⚖️",  name:"AG",                 msg:"The moderate is jurisprudentially sound. But this is also political." },
+    { avatar:"🗳️",  name:"Political Director", msg:"Your progressive base is the engine of our next election. Don't forget that." },
+    { avatar:"🧑‍💼", name:"Chief of Staff",     msg:"The originalist getting 60 votes would be genuinely historic. But your fundraising will collapse." }
+  ]
+);
+
+S(
+  7,
+  "Jun 6, Year 2",
+  "CLIMATE EMERGENCY — MEGA DISASTER",
+  "Category 6 Hurricane Devastates the Gulf Coast",
+  "Hurricane Maxine, a record Category 6 storm, has made landfall in Louisiana and Mississippi. 340,000 displaced. 89 dead. Levees in New Orleans partially failed. FEMA estimates $280B in damage. The oil industry demands liability protections. Environmentalists demand you use this crisis to pass climate legislation.",
+  ["Climate","Disaster Relief","Economy","Political Capital"],
+  [
+    { label:"Option A — Relief + Climate Bill",     text:"Pair $200B relief with landmark climate legislation. Don't waste this crisis.",                    hint:"FDR moment or cynical exploitation?",            effects:{ working:+2,  middle:+4,  elite:+16, sunbelt:-12, youth:+20 } },
+    { label:"Option B — Relief Only, No Strings",   text:"Clean relief bill. No policy riders. Get money to victims fast. Climate debate later.",           hint:"Fastest relief. Most bipartisan support.",        effects:{ working:+12, middle:+14, elite:+4,  sunbelt:+8,  youth:-4  } },
+    { label:"Option C — Private-Public Rebuild",    text:"Liability protection for industry in exchange for green rebuilding standards.",                   hint:"Complex deal. Innovative if it works.",          effects:{ working:+4,  middle:+8,  elite:+8,  sunbelt:+4,  youth:+6  } },
+    { label:"Option D — Let States Lead",           text:"Express sympathy. Let states lead. Federal support follows state requests.",                      hint:"Abandonment optics. Katrina comparisons incoming.", effects:{ working:-14, middle:-6,  elite:-10, sunbelt:-4,  youth:-10 } }
+  ],
+  {
+    A:{ title:"Relief Delayed, Climate Bill Passed", text:"Climate bill passes after 3 weeks of negotiations, slowing relief. Survivors angry at delay. Environmentalists ecstatic. It's complicated.", impacts:["Climate bill passed","Relief delayed 3 weeks","Survivors angry","Historic climate win"] },
+    B:{ title:"Fast Relief, Gratitude From the Gulf",text:"Money flows in 72 hours. Rebuilding begins within a month. You win the Gulf Coast for a generation.", impacts:["$200B relief fast","Lives saved","Gulf Coast +14pt","Climate action deferred"] },
+    C:{ title:"Green Rebuild Deal Works",            text:"After tense negotiations the deal holds. Rebuilding uses flood-resistant, low-carbon standards. Congress calls it a template.", impacts:["Green standards enacted","Industry cooperation","Model for future","Solid political win"] },
+    D:{ title:"Katrina 2.0 Optics",                 text:"Images of federal inaction flood media. 'Where is the President?' becomes the headline. Approval craters.", impacts:["Approval -14pt all groups","Media catastrophe","Legal challenges","Political scarring"] }
+  },
+  [
+    { icon:"🌊", text:"<strong>Army Corps:</strong> New Orleans levees need $40B replacement. This will happen again." },
+    { icon:"📊", text:"<strong>FEMA:</strong> Resources fully committed. Requesting immediate Presidential Disaster Declaration." },
+    { icon:"🌡️", text:"<strong>NOAA:</strong> Gulf waters 4°F above historical average. This is documented climate change." }
+  ],
+  [
+    { avatar:"🌿",  name:"EPA Admin",      msg:"Never let a crisis go to waste. We need climate legislation now, not next year." },
+    { avatar:"🏠",  name:"FEMA Director",  msg:"People are on rooftops right now. Can we please do relief first, politics second?" },
+    { avatar:"🧑‍💼", name:"Chief of Staff", msg:"Option B gets through Congress in 2 days. Everything else takes weeks." }
+  ]
+);
+
+S(
+  8,
+  "Sep 19, Year 2",
+  "TECH & DEMOCRACY — AI THREAT",
+  "AI Deepfakes Target US Midterm Elections",
+  "A foreign adversary used AI deepfakes to influence an allied nation's election, successfully installing a pro-adversary government. US intelligence confirms the same infrastructure now targets the US midterms — 14 months away. Tech companies say regulation will stifle innovation.",
+  ["Democracy","Tech Industry","Civil Liberties","National Security"],
+  [
+    { label:"Option A — Emergency AI Regulation",      text:"Executive order requiring AI content labeling, deepfake detection, and platform liability.",   hint:"Silicon Valley will fight in court immediately.",    effects:{ working:+4,  middle:+8,  elite:-12, sunbelt:+6,  youth:+4  } },
+    { label:"Option B — Tech Self-Regulation Compact", text:"Convene big tech, academics, civil society. Voluntary standards with 18-month review.",        hint:"Slow. May not work. Industry prefers it.",         effects:{ working:-4,  middle:+2,  elite:+10, sunbelt:-4,  youth:+2  } },
+    { label:"Option C — Covert Counter-Ops",           text:"NSA runs classified program to identify and disrupt foreign AI disinformation networks.",        hint:"Effective. Secret programs get leaked.",            effects:{ working:+2,  middle:+4,  elite:+2,  sunbelt:+6,  youth:-6  } },
+    { label:"Option D — Democratic Resilience Act",    text:"Fund media literacy programs, open-source deepfake detection, election security grants.",        hint:"Addresses root problem. Too slow for timeline.",   effects:{ working:0,   middle:+6,  elite:+8,  sunbelt:0,   youth:+10 } }
+  ],
+  {
+    A:{ title:"Regulation Stands — Tech Wars Begin",    text:"Courts uphold the order 6-3. Deepfake spread drops 70% before midterms. Tech lobby spends $200M against your allies.", impacts:["Deepfakes -70%","Tech lobby at war","Election secured","Innovation debate rages"] },
+    B:{ title:"Voluntary Standards — Mixed Results",    text:"Two of five tech companies comply meaningfully. Three do the bare minimum. Deepfakes still spread but less than feared.", impacts:["Partial compliance","Deepfakes reduced 30%","Industry relations good","Democracy at risk"] },
+    C:{ title:"Covert Success, Then the Leak",          text:"NSA disrupts 3 major foreign networks. Eight months later a whistleblower leaks documents. Congressional hearings open.", impacts:["Threat neutralized","Whistleblower scandal","Program exposed","Hearings begin"] },
+    D:{ title:"Long-Term Win, Short-Term Exposure",     text:"Media literacy pays off in 3 years. But midterms vulnerable. 11 races have disputed results. Democracy holds but scarred.", impacts:["Midterms compromised","Long-term positive","Election disputes","Credibility eroded"] }
+  },
+  [
+    { icon:"🤖", text:"<strong>NSA:</strong> Foreign AI disinformation infrastructure is already operational on US platforms." },
+    { icon:"💻", text:"<strong>Tech CEOs:</strong> Threatening to relocate HQs if regulation passes. $2T market cap at stake." },
+    { icon:"🗳️", text:"<strong>Election Commission:</strong> Current laws do not cover AI-generated content at all." }
+  ],
+  [
+    { avatar:"🛡️",  name:"NSA Director",    msg:"This is an active attack on our democracy. Treat it like Pearl Harbor, not a policy debate." },
+    { avatar:"💻",  name:"Tech Advisor",    msg:"Overregulate now and we hand AI leadership to China permanently." },
+    { avatar:"🧑‍💼", name:"Chief of Staff",  msg:"'President does nothing while AI destroys democracy' is a bad headline." }
+  ]
+);
+
+S(
+  9,
+  "Jan 7, Year 3",
+  "SOCIAL UNREST — POLICE SHOOTING CRISIS",
+  "National Protests Erupt After Fatal Police Shooting",
+  "An unarmed Black college student was killed by police in a Midwest city. Body camera footage has 340 million views. Protests erupted in 180 cities. Some turned violent — 3 officers in critical condition. The governor requests National Guard. Civil rights leaders demand federal police reform.",
+  ["Civil Rights","Law Enforcement","Social Justice","Public Safety"],
+  [
+    { label:"Option A — Federal Police Reform Bill",  text:"Announce sweeping federal police reform. End qualified immunity. National standards.",            hint:"Civil rights groups rejoice. Police unions declare war.", effects:{ working:+2,  middle:-4,  elite:+14, sunbelt:-18, youth:+24 } },
+    { label:"Option B — Address Both Sides",          text:"Condemn the shooting AND the violence. Call for DOJ investigation. No new legislation yet.",     hint:"Politically careful. Satisfies no one completely.",   effects:{ working:+2,  middle:+8,  elite:+2,  sunbelt:-2,  youth:-4  } },
+    { label:"Option C — Law & Order Response",        text:"Deploy National Guard nationally. Prioritize restoring order. Prosecute violent protesters.",     hint:"Sunbelt approves. Progressive coalition may fracture.", effects:{ working:+4,  middle:0,   elite:-16, sunbelt:+20, youth:-28 } },
+    { label:"Option D — Listening Tour + Commission", text:"Travel to the city. Meet families, officers, community. Announce 90-day reform commission.",      hint:"Genuine leadership. Frustratingly slow for those in crisis.", effects:{ working:+4, middle:+6, elite:+8, sunbelt:+2, youth:+8 } }
+  ],
+  {
+    A:{ title:"Reform Passes — Coalition Fractures",  text:"A watered-down reform passes 58-42. Civil rights advocates call it a start. Police unions run attack ads for 18 months.", impacts:["Reform passed (partial)","Police unions at war","Youth +24pt","Sunbelt -18pt"] },
+    B:{ title:"Both Sides, Both Furious",             text:"Protests continue 3 weeks then fade. Civil rights leaders call you insufficient. Police unions call you anti-cop. No lasting change.", impacts:["Protests fade in 3 weeks","All sides mildly unhappy","Middle +8pt","No lasting change"] },
+    C:{ title:"Order Restored, Country Divided",      text:"Guard deployments end violence in 5 days. 40 universities announce protest actions. Your coalition among young and minority voters collapses.", impacts:["Order restored fast","Youth coalition breaks","Sunbelt +20pt","Historic division"] },
+    D:{ title:"The Listening Presidency",             text:"Your listening tour is derided. But 90 days later, your commission's framework is adopted by 22 states voluntarily.", impacts:["22 states adopt standards","Slow but real progress","Bipartisan respect","No major legislation"] }
+  },
+  [
+    { icon:"📷", text:"<strong>DOJ:</strong> Body camera footage is compelling. Civil rights charges being considered." },
+    { icon:"🚔", text:"<strong>FBI:</strong> Credible threats of violence against officers in 12 major cities." },
+    { icon:"📊", text:"<strong>Polling:</strong> 78% want police accountability. 74% want violent protests stopped. Same people." }
+  ],
+  [
+    { avatar:"✊",  name:"Civil Rights Advisor", msg:"This is a moral moment. History remembers which side presidents stood on." },
+    { avatar:"🚔",  name:"FBI Director",         msg:"Three officers are on ventilators, Mr. President. This is also a law enforcement crisis." },
+    { avatar:"🧑‍💼", name:"Chief of Staff",       msg:"Option B wins the midterms. Option A wins history. You have to choose." }
+  ]
+);
+
+S(
+  10,
+  "Apr 22, Year 3",
+  "DEBT CRISIS — FISCAL CLIFF",
+  "US Credit Downgraded: Debt Ceiling Standoff",
+  "A major credit agency has downgraded US debt to AA+. The debt ceiling must be raised in 11 days or the US defaults for the first time in history. The opposition demands $2 trillion in spending cuts. Your party refuses to cut Social Security and Medicare. Global markets are pricing in default risk.",
+  ["Economy","Fiscal Policy","Congressional Power","Global Markets"],
+  [
+    { label:"Option A — Invoke the 14th Amendment",  text:"Unilaterally raise the debt ceiling via executive authority. Dare them to sue.",              hint:"Bold constitutional gamble. Markets love certainty.",    effects:{ working:+4,  middle:+6,  elite:+8,  sunbelt:-14, youth:+10 } },
+    { label:"Option B — Negotiate Spending Cuts",    text:"Accept $800B in targeted spending cuts. Protect entitlements. Raise the ceiling.",          hint:"Painful but functional. Base hates any cuts.",          effects:{ working:-8,  middle:+6,  elite:+10, sunbelt:+10, youth:-6  } },
+    { label:"Option C — Trillion Dollar Coin",       text:"Mint a $1 trillion platinum coin. Deposit at the Fed. Sidestep Congress entirely.",         hint:"Legal under an obscure law. Wildly unconventional.",    effects:{ working:+6,  middle:-4,  elite:-6,  sunbelt:-12, youth:+12 } },
+    { label:"Option D — Let It Default",             text:"Let the deadline pass. Blame Congress. Emergency address to the nation.",                   hint:"Dangerous. Markets may crater. Political gains possible.", effects:{ working:-2, middle:-8, elite:-16, sunbelt:-4, youth:-4 } }
+  ],
+  {
+    A:{ title:"Constitutional Crisis Averted — or Created?", text:"You invoke the 14th Amendment. Ceiling raised. Opposition sues. SCOTUS takes the case. Markets stabilize. 2-year legal battle pending.", impacts:["Default averted","Constitutional challenge","Markets stable","2-year legal battle"] },
+    B:{ title:"Ugly Deal, Crisis Over",                      text:"After 9 brutal days a deal: $800B in cuts over 10 years — mostly defense. Social Security untouched. Markets immediately recover.", impacts:["Crisis resolved","Defense cuts","Markets recover","Progressive base angry"] },
+    C:{ title:"The Coin That Broke the Internet",            text:"Platinum coin minted. Markets react with bewildered stability. SNL does 6 sketches. Default averted and you didn't blink.", impacts:["Default averted","Cultural moment","Legal challenges minor","Precedent set"] },
+    D:{ title:"US Defaults — First Time in History",         text:"Markets fall 12% in 3 days. Mortgage rates spike. Congress scrambles to a deal in 6 days. Economic damage is real.", impacts:["Historic default","Markets -12%","Deal in 6 days","-18pt approval crash"] }
+  },
+  [
+    { icon:"📉", text:"<strong>Treasury:</strong> X-date is firm. Default on Day 11. No accounting tricks left." },
+    { icon:"🌍", text:"<strong>Fed Chair:</strong> Markets are pricing in 40% default probability. This is real." },
+    { icon:"🗣️", text:"<strong>Congress:</strong> Both sides polling well on their hardline positions. Neither will blink first." }
+  ],
+  [
+    { avatar:"💰",  name:"Treasury Secretary",  msg:"A default would be catastrophic. Any solution is better than default." },
+    { avatar:"⚖️",  name:"Solicitor General",   msg:"The 14th Amendment argument is defensible. Not certain. But defensible." },
+    { avatar:"🧑‍💼", name:"Chief of Staff",      msg:"The trillion dollar coin is insane. It's also legal. And it works." }
+  ]
+);
+
+S(
+  11,
+  "Aug 30, Year 3",
+  "TRADE WAR — ECONOMIC SHOWDOWN",
+  "China Tariff War: Supply Chain in Crisis",
+  "China imposed 45% retaliatory tariffs on $800B in US goods after your semiconductor export controls. American farmers are losing $60B in annual contracts. Consumer prices up 8%. China is offering a 'Grand Bargain' — full trade normalization in exchange for easing Taiwan arms sales. The Pentagon is opposed.",
+  ["Trade","National Security","Agriculture","Taiwan"],
+  [
+    { label:"Option A — Accept the Grand Bargain",   text:"Normalize trade. Reduce Taiwan arms sales 40%. Get markets and farmers back.",                   hint:"Short-term economic win. Long-term Taiwan risk.",   effects:{ working:+8,  middle:+10, elite:+4,  sunbelt:-6,  youth:+2  } },
+    { label:"Option B — Escalate the Tariffs",       text:"Raise tariffs to 60%. Force China to blink. Expand semiconductor controls.",                     hint:"Trade hawk dream. Recession risk is high.",         effects:{ working:-4,  middle:-8,  elite:-6,  sunbelt:+14, youth:-6  } },
+    { label:"Option C — Farm Aid + Hold the Line",   text:"Reject the bargain. $80B emergency farm aid. Negotiate on trade only, not Taiwan.",              hint:"Expensive. Farmers saved. Core position defended.",  effects:{ working:+6,  middle:+4,  elite:+2,  sunbelt:+4,  youth:0   } },
+    { label:"Option D — Multilateral Coalition",     text:"Build a 12-nation trade coalition to collectively pressure China. Takes 18 months.",              hint:"Strategic genius or diplomatic fantasy?",           effects:{ working:-2,  middle:+2,  elite:+10, sunbelt:-2,  youth:+6  } }
+  ],
+  {
+    A:{ title:"Trade Peace — Taiwan Exposed",         text:"Markets surge 15%. Farmers celebrate. But 18 months later China tests Taiwan's air defenses twice. Reduced arms sales emboldened them.", impacts:["Markets +15%","Trade normalized","Taiwan incidents up","Long-term security risk"] },
+    B:{ title:"Trade War Deepens",                    text:"China retaliates with 70% tariffs. Walmart shelves go empty. Recession begins. But semiconductor self-sufficiency accelerates.", impacts:["Recession begins","Semiconductor independence","Consumer prices spike","Long-term gain?"] },
+    C:{ title:"Farmers Saved, War Continues",         text:"Farm aid prevents rural collapse. Trade war stabilizes at lower intensity. Slow negotiations begin. Taiwan commitment intact.", impacts:["Farmers protected","Taiwan intact","Trade war managed","Slow path forward"] },
+    D:{ title:"Coalition Takes Shape — Slowly",       text:"14 months later a 9-nation coalition announces coordinated policy. China agrees to negotiate. Economy suffered but framework is historic.", impacts:["Coalition of 9 formed","China at table","14-month pain","Historic framework"] }
+  },
+  [
+    { icon:"🚜", text:"<strong>USDA:</strong> Iowa, Nebraska, Kansas farmers facing bankruptcy in 90 days without relief." },
+    { icon:"🛡️", text:"<strong>Pentagon:</strong> Reducing Taiwan arms sales would fundamentally alter the military balance in the strait." },
+    { icon:"💹", text:"<strong>Treasury:</strong> Trade war costing $250B/year in GDP. A deal would add 1.2% growth." }
+  ],
+  [
+    { avatar:"🌾",  name:"Agriculture Secretary", msg:"Farmers voted for you. They're dying out there. We owe them." },
+    { avatar:"🛡️",  name:"SecDef",               msg:"Taiwan is not a bargaining chip. Every concession has a military consequence." },
+    { avatar:"💹",  name:"USTR",                  msg:"The Grand Bargain is the best deal we'll get. It won't be on the table in 6 months." }
+  ]
+);
+
+S(
+  12,
+  "Feb 2, Year 4",
+  "EDUCATION CRISIS — STUDENT DEBT",
+  "$2 Trillion Student Debt Crisis + School Failure Report",
+  "A federal report finds 40% of US public schools 'failing to meet basic standards.' Simultaneously, a class action lawsuit forces a decision: cancel up to $50,000 in student debt per borrower, affecting 43 million Americans. Teachers' unions are threatening a national strike.",
+  ["Education","Inequality","Fiscal Policy","Labor"],
+  [
+    { label:"Option A — Cancel Debt + School Funding",  text:"Cancel $50K per borrower AND announce $300B in K-12 federal investment.",                   hint:"Enormously popular with half. Other half is livid.",  effects:{ working:-4,  middle:+4,  elite:+14, sunbelt:-16, youth:+26 } },
+    { label:"Option B — Targeted Forgiveness Only",     text:"Cancel debt for public servants and low-income borrowers only. Income-cap at $75K.",        hint:"Defensible. Targeted. Still legally challenged.",    effects:{ working:+4,  middle:+8,  elite:+6,  sunbelt:-4,  youth:+10 } },
+    { label:"Option C — Vocational Focus Package",      text:"No cancellation. $200B in vocational training, community college, trades investment.",      hint:"Working class appeal. College-educated furious.",    effects:{ working:+18, middle:+8,  elite:-14, sunbelt:+12, youth:-8  } },
+    { label:"Option D — Reform Commission",             text:"Reject cancellation. Launch 18-month education reform commission.",                         hint:"Delay as strategy. Will be seen as cowardice.",     effects:{ working:-4,  middle:-2,  elite:-6,  sunbelt:0,   youth:-14 } }
+  ],
+  {
+    A:{ title:"A Generation Freed From Debt",     text:"43 million borrowers receive cancellation. Consumer spending rises 8%. Non-college workers feel overlooked. Courts uphold it 5-4.", impacts:["43M borrowers helped","Consumer spending +8%","Fiscal cost $1.6T","Class division deepens"] },
+    B:{ title:"Targeted Relief — Broadly Accepted",text:"12 million borrowers receive cancellation. Courts uphold it 7-2. Public servants cheer. Legally solid and genuinely popular.", impacts:["12M helped","Legally solid","Broadly popular","Sustainable policy"] },
+    C:{ title:"The Trades Renaissance",           text:"Vocational enrollment rises 35%. College-educated furious. Working-class communities see real investment for the first time in decades.", impacts:["Vocational enrollment +35%","Working class +18pt","Elite -14pt","Long-term growth"] },
+    D:{ title:"Ducked the Hard Choice",           text:"Commission produces 200-page report. Debt still exists. Schools still failing. Teachers strike. Students march.", impacts:["Nothing changes","Teachers strike","Youth revolt","Commission = nothing"] }
+  },
+  [
+    { icon:"📚", text:"<strong>Education Dept:</strong> Average debt $37,000. Monthly payments consuming 22% of take-home pay." },
+    { icon:"🔨", text:"<strong>Labor Dept:</strong> 500,000 open trade jobs unfilled. Plumbers earning $90K average." },
+    { icon:"📊", text:"<strong>Polling:</strong> 58% support some debt cancellation. 62% of non-college Americans oppose broad cancellation." }
+  ],
+  [
+    { avatar:"🎓",  name:"Education Secretary", msg:"Full cancellation is the only policy that actually changes behavior at scale." },
+    { avatar:"🔨",  name:"Labor Secretary",     msg:"We've told kids college is the only path for 30 years. We were wrong. Fix that first." },
+    { avatar:"💰",  name:"Budget Director",     msg:"$1.6 trillion. I just need you to say the number out loud before you decide." }
+  ]
+);
+
+S(
+  13,
+  "Nov 5, Year 4",
+  "ELECTION NIGHT — YOUR RE-ELECTION",
+  "Contested Election: Democracy on the Line",
+  "Election night. It's been a grueling 4 years. Preliminary results show you've won re-election by 87 Electoral Votes and 2.4 million popular votes. But your opponent is alleging widespread voter fraud in 3 states. Their lawyers are flooding courts. 30% of the country believes the election was stolen — based on no evidence.",
+  ["Democracy","Rule of Law","Political Survival","American Legacy"],
+  [
+    { label:"Option A — Certify Immediately",          text:"Give a prime-time address. Certify results. Invite opponents to the White House.",              hint:"The right thing to do. Disarms conspiracy theories.", effects:{ working:+6,  middle:+12, elite:+18, sunbelt:-8,  youth:+14 } },
+    { label:"Option B — Let Recounts Run",             text:"Support your opponent's right to legal recounts. Don't certify for 30 days. Wait.",            hint:"Democratic patience. Fuels uncertainty.",            effects:{ working:+2,  middle:+8,  elite:+6,  sunbelt:0,   youth:+2  } },
+    { label:"Option C — National Democracy Address",   text:"National address laying out all evidence. Explain how elections work. Invite bipartisan audit.", hint:"Transparency as a weapon. Educates and disarms.",    effects:{ working:+8,  middle:+14, elite:+16, sunbelt:+4,  youth:+16 } },
+    { label:"Option D — Delay & Investigate Claims",   text:"DOJ investigates all fraud claims before certification. 60-day delay. Show you're being fair.",  hint:"Rewarding bad-faith claims. Democracy slowly erodes.", effects:{ working:-4, middle:-8, elite:-18, sunbelt:+6, youth:-14 } }
+  ],
+  {
+    A:{ title:"Democracy Holds",                text:"Your address is received as statesmanlike. 60% of the opposition's voters accept results within 2 weeks. Historians compare you to Lincoln.", impacts:["Democracy preserved","Bipartisan respect","Historical moment","Unity begins"] },
+    B:{ title:"Uncertainty Lingers",            text:"Recounts confirm your victory in all 3 states. But the 30-day gap allows conspiracy theories to metastasize. Trust in elections drops 15 points permanently.", impacts:["Victory confirmed","Trust in elections -15pt","Conspiracies spread","Delayed unity"] },
+    C:{ title:"The Most Important Speech",      text:"Your transparency address is called 'the most important civics lesson in a generation.' Opposition conspiracy theories collapse under the weight of evidence.", impacts:["Conspiracies collapse","Civics revival","Broad approval","Historic speech"] },
+    D:{ title:"You Damaged Democracy",          text:"60-day investigation finds nothing. But the precedent is set. Future losers will cite this. Democracy scholars warn this moment explains what came next.", impacts:["Nothing found","Precedent for delay","Democracy damaged","Historical infamy"] }
+  },
+  [
+    { icon:"🗳️", text:"<strong>Election Commission:</strong> No evidence of widespread fraud. All 3 states certified by secretaries of state." },
+    { icon:"🪖", text:"<strong>Joint Chiefs:</strong> We serve the Constitution and will support a lawful transfer or continuation of power." },
+    { icon:"📊", text:"<strong>NSC:</strong> Foreign adversaries are actively amplifying fraud claims. This is an active attack." }
+  ],
+  [
+    { avatar:"⚖️",  name:"AG",             msg:"The legal evidence is zero. Certify. Anything else undermines the institution you swore to protect." },
+    { avatar:"🧑‍💼", name:"Chief of Staff", msg:"This is the moment that defines everything. Beat them at the ballot. Now beat them at principle." },
+    { avatar:"🎙️", name:"Press Secretary", msg:"Option C turns this into your finest hour. Frame it right and history remembers you well." }
+  ]
+);
+
+var POLICY_KEYWORDS = {
+  "tax cut":        { working:+2,  middle:+4,  elite:+8,  sunbelt:+6,  youth:-4,  msg:"📉 Tax cuts boost elite and middle approval but raise deficit concerns." },
+  "healthcare":     { working:+8,  middle:+4,  elite:+6,  sunbelt:-6,  youth:+10, msg:"🏥 Healthcare expansion boosts most groups but draws conservative opposition." },
+  "medicare":       { working:+10, middle:+6,  elite:+4,  sunbelt:-4,  youth:+8,  msg:"💊 Expanding Medicare is broadly popular with older and working voters." },
+  "climate":        { working:-2,  middle:+2,  elite:+12, sunbelt:-10, youth:+16, msg:"🌿 Climate action wins cities and youth, costs you rural votes." },
+  "gun":            { working:-4,  middle:-2,  elite:+10, sunbelt:-14, youth:+8,  msg:"🔫 Gun policy is a deep divider. Proceed with caution." },
+  "immigration":    { working:+2,  middle:+2,  elite:-2,  sunbelt:+8,  youth:-4,  msg:"🛂 Immigration enforcement tightening wins sunbelt." },
+  "infrastructure": { working:+10, middle:+8,  elite:+4,  sunbelt:+6,  youth:+4,  msg:"🏗️ Infrastructure spending is broadly popular across all groups." },
+  "defense":        { working:+4,  middle:+4,  elite:-2,  sunbelt:+12, youth:-8,  msg:"🪖 Defense spending boost draws mixed reactions." },
+  "education":      { working:+4,  middle:+6,  elite:+10, sunbelt:-2,  youth:+12, msg:"📚 Education investment is popular especially with elites and youth." },
+  "trade":          { working:+6,  middle:+4,  elite:+2,  sunbelt:+4,  youth:0,   msg:"🏭 Trade protection supported by working class." },
+  "wage":           { working:+14, middle:+4,  elite:-4,  sunbelt:-2,  youth:+10, msg:"💰 Minimum wage increases are very popular with working class." },
+  "social security":{ working:+8,  middle:+6,  elite:0,   sunbelt:+4,  youth:+2,  msg:"👴 Protecting Social Security is broadly popular." },
+  "military":       { working:+4,  middle:+4,  elite:-2,  sunbelt:+12, youth:-8,  msg:"🪖 Military expansion supported by conservatives, opposed by progressives." },
+  "spend":          { working:+2,  middle:-2,  elite:+2,  sunbelt:-6,  youth:+4,  msg:"💸 New spending draws mixed reactions based on the target." },
+  "tax":            { working:+2,  middle:+2,  elite:+4,  sunbelt:+2,  youth:0,   msg:"📊 Tax policy noted. Effects vary by specifics." }
+};
+
+// ===================== GAME STATE =====================
+var gameState = {
+  approval: { working:52, middle:54, elite:48, sunbelt:46, youth:58 },
+  scenarioIndex: 0,
+  scenariosComplete: 0,
+  policiesIssued: 0,
+  choiceMade: false
+};
+
+// ===================== INIT =====================
+function initGame() {
+  renderVoterBars();
+  renderScenarioDots();
+  loadScenario(0);
+  addAdvisorMsg("🏛️","CHIEF OF STAFF","Welcome to the Oval Office, Mr./Madam President. The nation is watching. Good luck.");
+  updateOverall();
+}
+
+function getOverall() {
+  var vals = Object.values(gameState.approval);
+  return Math.round(vals.reduce(function(a,b){ return a+b; }, 0) / vals.length);
+}
+
+function updateOverall() {
+  var v = getOverall();
+  var el = document.getElementById("overall-approval");
+  el.textContent = v + "%";
+  el.style.color = v >= 60 ? "var(--green-bright)" : v >= 45 ? "var(--gold)" : "var(--red-bright)";
+}
+
+function renderVoterBars() {
+  var c = document.getElementById("voter-bars");
+  c.innerHTML = "";
+  VOTER_GROUPS.forEach(function(g) {
+    var val = gameState.approval[g.id];
+    var col = val >= 60 ? "var(--green-bright)" : val >= 45 ? "var(--gold)" : "var(--red-bright)";
+    var div = document.createElement("div");
+    div.className = "voter-group";
+    div.id = "vg-" + g.id;
+    div.innerHTML =
+      '<div class="voter-emoji">' + g.emoji + '</div>' +
+      '<div class="voter-name">' + g.name + '</div>' +
+      '<div class="voter-pct" id="vpct-' + g.id + '" style="color:' + col + '">' + val + '%</div>' +
+      '<div class="voter-bar-track"><div class="voter-bar-fill" id="vbar-' + g.id + '" style="width:' + val + '%;background:' + col + '"></div></div>' +
+      '<div class="voter-delta" id="vdelta-' + g.id + '" style="color:' + col + '">—</div>';
+    c.appendChild(div);
+  });
+}
+
+function animateApproval(effects) {
+  VOTER_GROUPS.forEach(function(g) {
+    var prev = gameState.approval[g.id];
+    var delta = effects[g.id] || 0;
+    var next = Math.max(8, Math.min(96, prev + delta));
+    gameState.approval[g.id] = next;
+    var col = next >= 60 ? "var(--green-bright)" : next >= 45 ? "var(--gold)" : "var(--red-bright)";
+    var pEl = document.getElementById("vpct-" + g.id);
+    var bEl = document.getElementById("vbar-" + g.id);
+    var dEl = document.getElementById("vdelta-" + g.id);
+    if (pEl) {
+      pEl.style.color = col; pEl.textContent = next + "%";
+      bEl.style.width = next + "%"; bEl.style.background = col;
+      if (delta !== 0) {
+        dEl.textContent = (delta > 0 ? "+" : "") + delta + " pts";
+        dEl.style.color = delta > 0 ? "var(--green-bright)" : "var(--red-bright)";
+        setTimeout(function(){ dEl.textContent = "—"; dEl.style.color = col; }, 3000);
+      }
+    }
+  });
+  updateOverall();
+}
+
+function renderScenarioDots() {
+  var c = document.getElementById("scenario-dots");
+  c.innerHTML = "";
+  SCENARIOS.forEach(function(s, i) {
+    var d = document.createElement("div");
+    d.className = "sdot" + (i === 0 ? " active" : "");
+    d.id = "sdot-" + i;
+    c.appendChild(d);
+  });
+}
+
+function loadScenario(idx) {
+  if (idx >= SCENARIOS.length) { endGame(); return; }
+  var s = SCENARIOS[idx];
+  gameState.choiceMade = false;
+  gameState.scenarioIndex = idx;
+
+  document.getElementById("tape-label").textContent = s.tape;
+  document.getElementById("scenario-num").textContent = "SCENARIO " + String(idx+1).padStart(2,"0") + " / " + SCENARIOS.length;
+  document.getElementById("scenario-title").textContent = s.title;
+  document.getElementById("scenario-context").textContent = s.context;
+  document.getElementById("hdr-date").textContent = s.date;
+  document.getElementById("hdr-status").textContent = s.tape.split("—")[0].trim();
+
+  var stakesEl = document.getElementById("scenario-stakes");
+  stakesEl.innerHTML = "";
+  s.stakes.forEach(function(st) {
+    var sp = document.createElement("span");
+    sp.className = "stake-tag"; sp.textContent = st;
+    stakesEl.appendChild(sp);
+  });
+
+  var choicesEl = document.getElementById("choices");
+  choicesEl.innerHTML = "";
+  s.choices.forEach(function(c, ci) {
+    var btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.dataset.scenario = idx;
+    btn.dataset.choice = String.fromCharCode(65 + ci);
+    btn.innerHTML =
+      '<div class="choice-label">' + c.label + '</div>' +
+      '<div class="choice-text">' + c.text + '</div>' +
+      '<div class="choice-hint">' + c.hint + '</div>';
+    btn.addEventListener("click", function() {
+      makeChoice(parseInt(btn.dataset.scenario), btn.dataset.choice);
+    });
+    choicesEl.appendChild(btn);
+  });
+
+  document.getElementById("consequence-panel").classList.remove("show");
+
+  var intelEl = document.getElementById("intel-items");
+  intelEl.innerHTML = "";
+  s.intel.forEach(function(item) {
+    var div = document.createElement("div");
+    div.className = "intel-item";
+    div.innerHTML = '<span class="intel-icon">' + item.icon + '</span><span class="intel-text">' + item.text + '</span>';
+    intelEl.appendChild(div);
+  });
+
+  s.advisor.forEach(function(a) { addAdvisorMsg(a.avatar, a.name, a.msg); });
+
+  var pct = (idx / SCENARIOS.length) * 100;
+  document.getElementById("progress-fill").style.width = pct + "%";
+  document.getElementById("progress-label").textContent = "Scenario " + (idx+1) + " of " + SCENARIOS.length;
+
+  for (var i = 0; i < SCENARIOS.length; i++) {
+    var dot = document.getElementById("sdot-" + i);
+    if (dot) dot.className = "sdot" + (i < idx ? " done" : i === idx ? " active" : "");
+  }
+}
+
+function makeChoice(scenarioIdx, choiceLetter) {
+  if (gameState.choiceMade) return;
+  gameState.choiceMade = true;
+  var s = SCENARIOS[scenarioIdx];
+  var ci = choiceLetter.charCodeAt(0) - 65;
+  var choice = s.choices[ci];
+  var cons = s.consequences[choiceLetter];
+
+  document.querySelectorAll(".choice-btn").forEach(function(b){ b.disabled = true; });
+  animateApproval(choice.effects);
+  gameState.scenariosComplete++;
+
+  document.getElementById("consequence-title").textContent = cons.title;
+  document.getElementById("consequence-text").textContent = cons.text;
+  var impEl = document.getElementById("consequence-impacts");
+  impEl.innerHTML = "";
+  cons.impacts.forEach(function(imp) {
+    var bad = imp.match(/(-\d|anger|crisis|fail|furiou|scandal|outrage|devastat)/i);
+    var span = document.createElement("span");
+    span.className = "impact-chip " + (bad ? "impact-down" : "impact-up");
+    span.textContent = imp;
+    impEl.appendChild(span);
+  });
+  document.getElementById("consequence-panel").classList.add("show");
+
+  var reactions = [
+    "That's a bold call. The country will respond.",
+    "History will judge this moment.",
+    "The opposition is already drafting their response.",
+    "Your base is reacting. Checking the numbers now.",
+    "Press corps is going wild outside.",
+    "The decision is made. Now we execute."
+  ];
+  addAdvisorMsg("🧑‍💼","CHIEF OF STAFF", reactions[Math.floor(Math.random() * reactions.length)]);
+
+  var overall = getOverall();
+  if (overall < 35) showToast("⚠️ Approval in danger zone. The country is losing faith.");
+  else if (overall > 65) showToast("✨ Strong approval. The nation is behind you.");
+}
+
+function nextScenario() { loadScenario(gameState.scenarioIndex + 1); }
+
+function submitPolicy() {
+  var input = document.getElementById("policy-input");
+  var text = input.value.trim();
+  if (!text) return;
+  gameState.policiesIssued++;
+  var lower = text.toLowerCase();
+  var effects = { working:0, middle:0, elite:0, sunbelt:0, youth:0 };
+  var msg = "📝 Policy directive logged. Political effects will unfold over time.";
+  var found = false;
+  for (var kw in POLICY_KEYWORDS) {
+    if (lower.indexOf(kw) !== -1 && !found) {
+      var ef = POLICY_KEYWORDS[kw];
+      for (var k in effects) effects[k] += Math.round((ef[k] || 0) * 0.5);
+      msg = ef.msg;
+      found = true;
+    }
+  }
+  for (var k2 in effects) effects[k2] += Math.floor(Math.random() * 5) - 2;
+  animateApproval(effects);
+
+  var log = document.getElementById("policy-log");
+  var entry = document.createElement("div");
+  entry.className = "policy-entry";
+  entry.innerHTML = '<strong>DAY ' + SCENARIOS[gameState.scenarioIndex].date.toUpperCase() + ' DIRECTIVE:</strong> "' + text.substring(0, 80) + (text.length > 80 ? "..." : "") + '"';
+  log.insertBefore(entry, log.firstChild);
+
+  addAdvisorMsg("📋","POLICY DESK", msg);
+  input.value = "";
+  showToast("Policy directive issued. Effects materializing...");
+}
+
+function addAdvisorMsg(avatar, name, msg) {
+  var log = document.getElementById("advisor-log");
+  var el = document.createElement("div");
+  el.className = "advisor-msg";
+  el.innerHTML = '<div class="advisor-avatar">' + avatar + '</div><div class="advisor-content"><strong>' + name + ':</strong> ' + msg + '</div>';
+  log.insertBefore(el, log.firstChild);
+  while (log.children.length > 20) log.removeChild(log.lastChild);
+}
+
+function showToast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(function(){ t.classList.remove("show"); }, 3500);
+}
+
+function endGame() {
+  var overall = getOverall();
+  var grade, title, sub;
+  if (overall >= 65)      { grade="A"; title="A Presidential Legend";      sub="With " + overall + "% approval, you navigated every crisis with wisdom and resolve. History will remember your presidency as a defining era of American strength." ; }
+  else if (overall >= 55) { grade="B"; title="A Solid Presidency";         sub=overall + "% approval. You made hard calls, some better than others. The country is mostly intact and cautiously optimistic." ; }
+  else if (overall >= 45) { grade="C"; title="A Complicated Legacy";       sub=overall + "% approval. Marked by difficult trade-offs and vocal critics. History may be kinder than the headlines were." ; }
+  else if (overall >= 35) { grade="D"; title="A Troubled Term";            sub=overall + "% approval. You survived four years but deepened divisions. Future presidents will study your presidency as a cautionary tale." ; }
+  else                    { grade="F"; title="A Historic Low";             sub=overall + "% approval. Few presidents have seen numbers this low. You'll be famous — for all the wrong reasons." ; }
+
+  document.getElementById("gameover-title").textContent = title;
+  document.getElementById("gameover-sub").textContent = sub;
+  document.getElementById("go-approval").textContent = overall + "%";
+  document.getElementById("go-scenarios").textContent = gameState.scenariosComplete;
+  document.getElementById("go-policies").textContent = gameState.policiesIssued;
+  document.getElementById("go-grade").textContent = grade;
+  document.getElementById("gameover-screen").classList.add("show");
+}
+
+function restartGame() {
+  gameState = { approval:{ working:52, middle:54, elite:48, sunbelt:46, youth:58 }, scenarioIndex:0, scenariosComplete:0, policiesIssued:0, choiceMade:false };
+  document.getElementById("gameover-screen").classList.remove("show");
+  document.getElementById("advisor-log").innerHTML = "";
+  document.getElementById("policy-log").innerHTML = "";
+  renderVoterBars();
+  renderScenarioDots();
+  loadScenario(0);
+  addAdvisorMsg("🏛️","CHIEF OF STAFF","A new term begins. The nation is counting on you again, Mr./Madam President.");
+  updateOverall();
+}
+
+document.getElementById("submit-policy").addEventListener("click", submitPolicy);
+document.getElementById("next-btn").addEventListener("click", nextScenario);
+document.getElementById("restart-btn").addEventListener("click", restartGame);
+
+initGame();
+</script>
+</body>
+</html>
